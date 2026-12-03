@@ -1,11 +1,11 @@
 [CmdletBinding()]
 param(
-    [string]$Destination = (Join-Path $env:LOCALAPPDATA 'chillhub-tools/mpv/20261109')
+    [string]$Destination = (Join-Path $env:LOCALAPPDATA 'chillhub-tools/mpv/20261111')
 )
 $ErrorActionPreference = 'Stop'
-$archiveName = 'mpv-x86_64-20261109-git-8bc468896e.7z'
-$source = "https://github.com/shinchiro/mpv-winbuild-cmake/releases/download/20261109/$archiveName"
-$expected = '7e9588d62c5b830ac2413a3a475b5588e445406e0466dd6333477e631237ec4a'
+$archiveName = 'mpv-x86_64-20261111-git-bcde6b93cc.7z'
+$source = "https://github.com/shinchiro/mpv-winbuild-cmake/releases/download/20261111/$archiveName"
+$expected = 'f259b5fd4b5c395617c948a4fadcdf55bba1c5282fb7c13e88626b3f71072baf'
 
 # This distributor is linked by https://mpv.io/installation/.
 # The pinned SHA256 is the digest published with the GitHub release asset.

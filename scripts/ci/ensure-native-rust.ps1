@@ -6,7 +6,11 @@ if (!$ToolRoot) { $ToolRoot = Join-Path $env:LOCALAPPDATA 'chillhub-tools/rust-n
 $ToolRoot = [IO.Path]::GetFullPath($ToolRoot)
 $env:RUSTUP_HOME = Join-Path $ToolRoot 'rustup'
 $env:CARGO_HOME = Join-Path $ToolRoot 'cargo'
-$env:RUSTUP_TOOLCHAIN = if ($Coverage) { 'nightly-2026-11-14-x86_64-pc-windows-msvc' } else { '1.99.1-x86_64-pc-windows-msvc' }
+$toolchainFile = Join-Path $PSScriptRoot '../../launcher/ChillHub.Native/rust-toolchain.toml'
+$stableChannelMatch = [regex]::Match([IO.File]::ReadAllText($toolchainFile), '(?m)^\s*channel\s*=\s*"(\d+\.\d+\.\d+)"\s*$')
+if (!$stableChannelMatch.Success) { throw "В $toolchainFile должен быть точный stable Rust channel." }
+$stableChannel = $stableChannelMatch.Groups[1].Value
+$env:RUSTUP_TOOLCHAIN = if ($Coverage) { 'nightly-2026-12-03-x86_64-pc-windows-msvc' } else { "$stableChannel-x86_64-pc-windows-msvc" }
 $toolBin = Join-Path $env:CARGO_HOME 'bin'
 $rustup = Join-Path $toolBin 'rustup.exe'
 if (!(Test-Path -LiteralPath $rustup -PathType Leaf)) {

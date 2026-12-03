@@ -23,7 +23,7 @@ try {
     }
     New-Item -ItemType Directory -Force -Path $snapshot,(Join-Path $scratch 'scripts') | Out-Null
     # Mutations never touch the working tree. Copy only inputs of the core test build.
-    foreach ($name in @('Cargo.toml','Cargo.lock','build.rs','src','tests','Data','ui','vendor')) {
+    foreach ($name in @('Cargo.toml','Cargo.lock','rust-toolchain.toml','build.rs','src','tests','Data','ui','vendor')) {
         Copy-Item -LiteralPath (Join-Path $project $name) -Destination $snapshot -Recurse
     }
     foreach ($name in @('app.ico','native-app.manifest')) {

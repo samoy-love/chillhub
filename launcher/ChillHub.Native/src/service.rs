@@ -552,7 +552,7 @@ fn delete_game_directory(library: &Path, root: &Path, game_id: &str) -> Result<(
         let mut storage = vec![0usize; size.div_ceil(std::mem::size_of::<usize>())];
         let info = storage.as_mut_ptr().cast::<FILE_RENAME_INFO>();
         unsafe {
-            (*info).Anonymous.ReplaceIfExists = false;
+            (*info).Anonymous.ReplaceIfExists = 0;
             (*info).RootDirectory = std::ptr::null_mut();
             (*info).FileNameLength = (name.len() * 2) as u32;
             std::ptr::copy_nonoverlapping(

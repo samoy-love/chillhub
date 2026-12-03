@@ -86,7 +86,7 @@ fn make_fixtures(root: &Path, schedule_only: bool, packed: bool) {
             if pack_fixture {
                 pack_bytes.extend_from_slice(&data);
                 if (index + 1) % 128 == 0 || index + 1 == file_count {
-                    let sha256 = format!("{:x}", Sha256::digest(&pack_bytes));
+                    let sha256 = hex::encode(Sha256::digest(&pack_bytes));
                     let packs = directory.join("packs");
                     fs::create_dir_all(&packs).unwrap();
                     fs::write(packs.join(format!("{sha256}.bin")), &pack_bytes).unwrap();
@@ -118,7 +118,7 @@ fn make_fixtures(root: &Path, schedule_only: bool, packed: bool) {
             manifest.files.push(ManifestFile {
                 path: relative,
                 size: data.len() as u64,
-                sha256: Some(format!("{:x}", Sha256::digest(&data))),
+                sha256: Some(hex::encode(Sha256::digest(&data))),
                 blake3: blake3::hash(&data).to_hex().to_string(),
                 blocks,
                 ..Default::default()

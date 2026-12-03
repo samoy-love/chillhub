@@ -30,6 +30,10 @@ try {
     }
     & rustup component add llvm-tools-preview
     if ($LASTEXITCODE) { throw 'Не удалось подготовить LLVM для закреплённого Rust.' }
+    $coverageToolVersion = (& cargo llvm-cov --version | Out-String).Trim()
+    if ($LASTEXITCODE -or $coverageToolVersion -notmatch '^cargo-llvm-cov 0\.9\.2(?:\s|$)') {
+        throw "Ожидался cargo-llvm-cov 0.9.2, получен: $coverageToolVersion"
+    }
     $target = ((& rustc -vV) -match '^host: ' -replace '^host: ', '')[0]
     if ($LASTEXITCODE -or !$target) { throw 'Не удалось определить цель покрытия Rust.' }
     $env:CHILLHUB_UI_QA = '1'

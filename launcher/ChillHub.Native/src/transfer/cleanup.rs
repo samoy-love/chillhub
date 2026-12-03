@@ -211,7 +211,7 @@ fn delete_open_file(_: &Path, file: File) -> io::Result<()> {
     if !matches!(error.raw_os_error(), Some(1 | 50 | 87)) {
         return Err(error);
     }
-    let info = FILE_DISPOSITION_INFO { DeleteFile: true };
+    let info = FILE_DISPOSITION_INFO { DeleteFile: 1 };
     if unsafe {
         SetFileInformationByHandle(
             handle,

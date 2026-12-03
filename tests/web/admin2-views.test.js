@@ -593,9 +593,15 @@ test('запуск игр по умолчанию оставляют откры�
 test('время показывается местное, а уезжает в UTC', () => {
   // Показывать UTC тому, кто назначает работы на свой вечер, — способ
   // ошибиться на три часа
-  const local = V.localTime('2026-09-05T18:00:00Z');
-  assert.match(local, /^2026-09-05T\d{2}:\d{2}$/);
-  assert.strictEqual(V.isoTime(local), '2026-09-05T18:00:00.000Z');
+  const source = new Date('2026-09-05T18:00:00Z');
+  const local = V.localTime(source.toISOString());
+  const localDate = [
+    source.getFullYear(),
+    String(source.getMonth() + 1).padStart(2, '0'),
+    String(source.getDate()).padStart(2, '0'),
+  ].join('-');
+  assert.match(local, new RegExp('^' + localDate + 'T\\d{2}:\\d{2}$'));
+  assert.strictEqual(V.isoTime(local), source.toISOString());
 });
 
 for (const [zone, local, utc] of [

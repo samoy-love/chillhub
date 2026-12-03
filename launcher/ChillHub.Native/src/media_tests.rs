@@ -47,8 +47,7 @@ fn tls_image_server() -> (TcpListener, ApiClient, reqwest::blocking::Client) {
     let client = client_builder()
         .no_proxy()
         .resolve("localhost", address)
-        .tls_built_in_root_certs(false)
-        .add_root_certificate(ca)
+        .tls_certs_only([ca])
         .build()
         .unwrap();
     (listener, api, client)

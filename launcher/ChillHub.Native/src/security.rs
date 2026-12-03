@@ -553,7 +553,7 @@ fn journal_lock(path: &Path) -> Result<JournalLock, String> {
     use sha2::{Digest, Sha256};
     let identity = crate::paths::path_identity(path)
         .ok_or("Не удалось проверить расположение журнала исключений")?;
-    let key = format!("{:X}", Sha256::digest(identity.as_bytes()));
+    let key = hex::encode_upper(Sha256::digest(identity.as_bytes()));
     JournalLock::acquire(&format!("Local\\ChillHub.SecurityJournal.{key}"))
 }
 

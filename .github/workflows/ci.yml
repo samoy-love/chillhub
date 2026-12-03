@@ -13,15 +13,15 @@ name: CI
 # Bumping them is a normal, reviewable one-line change — that is the point.
 #
 #   htmlhint                 1.9.2
-#   eslint                   10.13.0
+#   eslint                   10.16.0
 #   @eslint/js               10.0.1
-#   stylelint                17.16.0
-#   stylelint-config-standard 40.0.0
+#   stylelint                18.2.0
+#   stylelint-config-standard 41.1.0
 #   c8                       12.0.0
 #   golangci-lint            v2.15.0
-#   govulncheck              v1.9.0
-#   Go toolchain             taken from server/go.mod (single source of truth)
-#   Rust toolchain           1.99.1 (Native, Windows MSVC), nightly-2026-11-14 (coverage)
+#   govulncheck              v1.10.0
+#   Go toolchain             1.27.4 (server/go.mod, single source of truth)
+#   Rust toolchain           1.100.1 (Native, Windows MSVC), nightly-2026-12-03 (coverage)
 # ---------------------------------------------------------------------------
 
 # И16: минимальные права для GITHUB_TOKEN.
@@ -104,7 +104,7 @@ jobs:
       # Версия прибита, как и у остальных инструментов: разбор YAML, уехавший
       # вместе с апстримом, — это красный PR, в котором ничего не меняли.
       - name: Install PyYAML
-        run: pip install --quiet pyyaml==6.0.3
+        run: pip install --quiet PyYAML==6.0.4
 
       # Сначала гейт проверяет сам себя. Он уже однажды молчал: при запуске без
       # PR диапазон коммитов получался битым, git падал, а `|| true` гасил и
@@ -196,7 +196,7 @@ jobs:
       # уехавший вместе с апстримом, — это красный PR, в котором ничего не
       # меняли.
       - name: Install PyYAML
-        run: pip install --quiet pyyaml==6.0.3
+        run: pip install --quiet PyYAML==6.0.4
       # Сначала проверка проверяет себя. Скрипт, разучившийся находить грепы в
       # `changes`, выдал бы «расхождений нет» — то есть повторил бы собой ровно
       # тот дефект, который сторожит. Самопроверка прогоняет заведомо
@@ -236,9 +236,9 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: '24'
+          node-version-file: '.nvmrc'
       # Только в облаке: у своего раннера кэш npm лежит на датасете снаружи
       # контейнера (npm_config_cache=/cache/npm) и переживает откат, а выгрузка
       # его в хранилище GitHub стоила бы дороже самой установки пакетов.
@@ -247,14 +247,14 @@ jobs:
         if: runner.environment == 'github-hosted'
         with:
           path: ~/.npm
-          key: npm-cache-linters-${{ runner.os }}-node24-v1
+          key: npm-cache-linters-${{ runner.os }}-node26-v1
           restore-keys: |
-            npm-cache-linters-${{ runner.os }}-node24-
+            npm-cache-linters-${{ runner.os }}-node26-
       - name: Install HTMLHint
-        run: npm i -g htmlhint@1.9.2
+        run: npm ci
       - name: Run HTMLHint (landing + admin_ui)
         run: |
-          npx htmlhint "landing/**/*.html" "server/admin_ui/**/*.html" || (echo "HTMLHint found issues" && exit 1)
+          npm exec --offline -- htmlhint "landing/**/*.html" "server/admin_ui/**/*.html" || (echo "HTMLHint found issues" && exit 1)
 
   stylelint-web:
     name: Stylelint (web)
@@ -268,9 +268,9 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: '24'
+          node-version-file: '.nvmrc'
       # Только в облаке: у своего раннера кэш npm лежит на датасете снаружи
       # контейнера (npm_config_cache=/cache/npm) и переживает откат, а выгрузка
       # его в хранилище GitHub стоила бы дороже самой установки пакетов.
@@ -279,14 +279,14 @@ jobs:
         if: runner.environment == 'github-hosted'
         with:
           path: ~/.npm
-          key: npm-cache-linters-${{ runner.os }}-node24-v1
+          key: npm-cache-linters-${{ runner.os }}-node26-v1
           restore-keys: |
-            npm-cache-linters-${{ runner.os }}-node24-
+            npm-cache-linters-${{ runner.os }}-node26-
       - name: Install Stylelint
-        run: npm i -g stylelint@17.16.0 stylelint-config-standard@40.0.0
+        run: npm ci
       - name: Run Stylelint (landing + admin_ui)
         run: |
-          npx stylelint "landing/**/*.css" "server/admin_ui/**/*.css"
+          npm exec --offline -- stylelint "landing/**/*.css" "server/admin_ui/**/*.css"
 
 
   eslint-web:
@@ -301,9 +301,9 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: '24'
+          node-version-file: '.nvmrc'
       # Только в облаке: у своего раннера кэш npm лежит на датасете снаружи
       # контейнера (npm_config_cache=/cache/npm) и переживает откат, а выгрузка
       # его в хранилище GitHub стоила бы дороже самой установки пакетов.
@@ -312,22 +312,16 @@ jobs:
         if: runner.environment == 'github-hosted'
         with:
           path: ~/.npm
-          key: npm-cache-linters-${{ runner.os }}-node24-v1
+          key: npm-cache-linters-${{ runner.os }}-node26-v1
           restore-keys: |
-            npm-cache-linters-${{ runner.os }}-node24-
-      # @eslint/js — базовый набор правил, который подключает eslint.config.js.
-      # С десятой версии он не входит в зависимости eslint, а ставить его надо
-      # ЛОКАЛЬНО: имя разрешается от каталога конфига, и глобальный префикс npm
-      # в этот путь не попадает.
+            npm-cache-linters-${{ runner.os }}-node26-
       - name: Install ESLint
-        run: |
-          npm i -g eslint@10.13.0
-          npm i --no-save @eslint/js@10.0.1
-      # --max-warnings 0: без него `npx eslint` возвращает 0 на предупреждениях,
+        run: npm ci
+      # --max-warnings 0: без него ESLint возвращает 0 на предупреждениях,
       # то есть eqeqeq и no-unused-vars (оба 'warn') гейт не держали вовсе.
       - name: Run ESLint (landing + admin_ui)
         run: |
-          npx eslint --max-warnings 0 "landing/**/*.js" "server/admin_ui/**/*.js" || (echo "ESLint found issues" && exit 1)
+          npm exec --offline -- eslint --max-warnings 0 "landing/**/*.js" "server/admin_ui/**/*.js" || (echo "ESLint found issues" && exit 1)
 
   web-tests:
     name: Web tests (node --test)
@@ -341,9 +335,9 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: '24'
+          node-version-file: '.nvmrc'
       # Раннер встроен в Node, но admin-dom.test.js гоняет admin.js в настоящем
       # DOM через jsdom (иначе c8 не видит исполнение admin.js вообще — только
       # так и удаётся получить honest coverage для файла, который сам не модуль
@@ -361,7 +355,7 @@ jobs:
       # знаменателя и процент растёт от того, что кода стало «меньше».
       - name: node --test с покрытием
         run: >
-          npx --yes c8@12.0.0 --all
+          npm exec --offline -- c8 --all
           --include 'server/admin_ui/**/*.js'
           --include 'landing/**/*.js'
           --reporter=text --reporter=lcov
@@ -371,14 +365,14 @@ jobs:
         run: node --test --test-concurrency=1 scripts/content/*.test.mjs
 
       - name: Set up Python for bundled media tests
-        uses: actions/setup-python@83679a892e2d95755f2dac6acb0bfd1e9ac5d548 # v6.1.0
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: '3.13'
+          python-version: '3.15.2'
 
       - name: Test bundled media layout
         run: |
           python -m venv "$RUNNER_TEMP/chillhub-content-tests"
-          "$RUNNER_TEMP/chillhub-content-tests/bin/python" -m pip install --disable-pip-version-check --no-input Pillow==11.3.0 blake3==1.0.8
+          "$RUNNER_TEMP/chillhub-content-tests/bin/python" -m pip install --disable-pip-version-check --no-input -r scripts/content/requirements.txt
           "$RUNNER_TEMP/chillhub-content-tests/bin/python" scripts/content/prepare_bundled_media_test.py
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -437,7 +431,7 @@ jobs:
         os: [ubuntu-latest, windows-latest]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           # Same toolchain the deploy workflow builds with: read from go.mod,
           # not "stable" (which silently moves with every Go release).
@@ -528,7 +522,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: server/go.mod
           cache: true
@@ -548,7 +542,7 @@ jobs:
       - name: govulncheck (Go)
         working-directory: server
         run: |
-          go install golang.org/x/vuln/cmd/govulncheck@v1.9.0
+          go install golang.org/x/vuln/cmd/govulncheck@v1.10.0
           govulncheck ./...
 
   native-windows:

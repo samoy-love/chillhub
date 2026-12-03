@@ -1,6 +1,6 @@
 """Refresh offline images and create an isolated preview cache; never uploads.
 
-Run: uv run --with pillow --with blake3 python scripts/content/prepare-bundled-media.py
+Run: uv run --with-requirements scripts/content/requirements.txt python scripts/content/prepare-bundled-media.py
 """
 import hashlib
 import json

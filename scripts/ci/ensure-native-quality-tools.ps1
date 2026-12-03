@@ -3,7 +3,7 @@ param([string]$ToolRoot, [ValidateSet('All','Coverage','Mutations','Audit')][str
 $ErrorActionPreference = 'Stop'
 if (!$ToolRoot) { $ToolRoot = Join-Path $env:LOCALAPPDATA 'chillhub-tools/native-quality' }
 $tools = @(
-    @{ Component='Coverage'; Name='cargo-llvm-cov'; Version='0.9.1'; Url='https://github.com/taiki-e/cargo-llvm-cov/releases/download/v0.9.1/cargo-llvm-cov-x86_64-pc-windows-msvc.zip'; Sha='656590cfa13bb7478595bbfdd3bc6bc075a4f7f3f0df5a439c1856cb03c5a4d2' },
+    @{ Component='Coverage'; Name='cargo-llvm-cov'; Version='0.9.2'; Url='https://github.com/taiki-e/cargo-llvm-cov/releases/download/v0.9.2/cargo-llvm-cov-x86_64-pc-windows-msvc.zip'; Sha='cba914b8099201f4133706856fb155926b1dbbb54fb4e309c7af85cd3a3ef8b6' },
     @{ Component='Mutations'; Name='cargo-mutants'; Version='27.1.0'; Url='https://github.com/sourcefrog/cargo-mutants/releases/download/v27.1.0/cargo-mutants-x86_64-pc-windows-msvc.zip'; Sha='2a2f00e47d4b458262a41501b0820aa26015fd35779903d2c8b30b2993f36791' },
     @{ Component='Audit'; Name='cargo-audit'; Version='0.23.0'; Url='https://github.com/rustsec/rustsec/releases/download/cargo-audit%2Fv0.23.0/cargo-audit-x86_64-pc-windows-msvc-v0.23.0.zip'; Sha='aafeb61206730029601a72e669a12231f8674427e6248d02f6cb382cb36d56b4' }
 )

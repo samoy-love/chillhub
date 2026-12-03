@@ -537,7 +537,7 @@ fn prepare_worker(job: &UpdateJob) -> Result<PreparedWorker, String> {
     Ok(PreparedWorker {
         executable,
         job_file,
-        sha256: format!("{:x}", Sha256::digest(&bytes)),
+        sha256: hex::encode(Sha256::digest(&bytes)),
     })
 }
 
@@ -616,7 +616,7 @@ fn decode_job(path: &Path, expected_hash: &str) -> Result<UpdateJob, String> {
         return Err("Слишком большой запрос обновления".into());
     }
     let bytes = fs::read(path).map_err(|e| e.to_string())?;
-    if format!("{:x}", Sha256::digest(&bytes)) != expected_hash {
+    if hex::encode(Sha256::digest(&bytes)) != expected_hash {
         return Err("Запрос обновления изменился".into());
     }
     let job: UpdateJob = serde_json::from_slice(&bytes).map_err(|e| e.to_string())?;
@@ -741,8 +741,8 @@ pub fn previous_outcome(paths: &UpdatePaths) -> Option<UpdateOutcome> {
 
 fn outcome_lock(paths: &UpdatePaths) -> Result<ProcessLock, String> {
     ProcessLock::acquire(&format!(
-        "Local\\ChillHub.UpdateOutcome.{:x}",
-        Sha256::digest(path_key(&paths.config)?.as_bytes())
+        "Local\\ChillHub.UpdateOutcome.{}",
+        hex::encode(Sha256::digest(path_key(&paths.config)?.as_bytes()))
     ))
 }
 
@@ -1126,7 +1126,7 @@ pub fn hash_file(path: &Path) -> Result<String, String> {
         }
         hash.update(&buf[..n]);
     }
-    Ok(format!("{:x}", hash.finalize()))
+    Ok(hex::encode(hash.finalize()))
 }
 
 fn verify(path: &Path, expected: &ManifestFile) -> Result<(), String> {
@@ -1149,7 +1149,7 @@ fn verify(path: &Path, expected: &ManifestFile) -> Result<(), String> {
     if expected
         .sha256
         .as_ref()
-        .is_some_and(|h| !h.is_empty() && !h.eq_ignore_ascii_case(&format!("{:x}", sha.finalize())))
+        .is_some_and(|h| !h.is_empty() && !h.eq_ignore_ascii_case(&hex::encode(sha.finalize())))
         || (!expected.blake3.is_empty()
             && !expected
                 .blake3

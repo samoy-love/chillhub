@@ -1,8 +1,8 @@
 # Импорт локального игрового видео
 
 Инструкция для добавления разрешённой локальной записи в карточку игры. Скрипт
-импорта не скачивает исходник и не публикует его. Для него нужны Node.js 24,
-`ffmpeg` и `ffprobe`.
+импорта не скачивает исходник и не публикует его. Для него нужны Node.js 26 LTS,
+`ffmpeg` и `ffprobe` из FFmpeg 9.1.
 
 ## Подготовить ролик
 
@@ -76,7 +76,7 @@ node --input-type=module -e 'import {readFileSync,writeFileSync} from "node:fs";
 
 ```sh
 node scripts/content/build-presentation.mjs
-uv run --with pillow==11.3.0 --with blake3==1.0.8 python scripts/content/prepare-bundled-media.py
+uv run --with-requirements scripts/content/requirements.txt python scripts/content/prepare-bundled-media.py
 node scripts/content/validate-presentation.mjs --prepared
 ```
 

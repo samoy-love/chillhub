@@ -121,7 +121,7 @@ docs/              всё остальное, если нужно
 
 ## Команды
 
-Нужны Go по `server/go.mod`, Node 24, PowerShell 7 и Rust с `rustfmt`/Clippy.
+Нужны Go по `server/go.mod`, Node.js 26 LTS, PowerShell 7 и Rust с `rustfmt`/Clippy.
 Для Windows-клиента поддерживаются MSVC с Windows SDK и GNU с LLVM-MinGW;
 закреплённый CI toolchain готовит `scripts/ci/ensure-native-rust.ps1`.
 
@@ -158,7 +158,7 @@ features подтянет графические зависимости клие
 сборку; `scripts/native-installer.ps1 -PackageManifest <путь>` создаёт NSIS Setup.
 
 `make lint` запускает `lint-repo`, `lint-web`, `lint-go`, `lint-native`.
-Версии веб- и Go-линтеров согласованы между `Makefile` и CI.
+Локальные веб-линтеры и CI используют версии из `package-lock.json`.
 `scripts/run-admin.ps1` запускает админку; `scripts/run-client.ps1` и клиентская
 часть `scripts/run-dev.ps1` относятся к прежнему C#-клиенту.
 

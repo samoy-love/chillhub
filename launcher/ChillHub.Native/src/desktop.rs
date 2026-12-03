@@ -73,7 +73,7 @@ struct PreparedRequests {
 
 impl PreparedRequests {
     fn remove(self) -> std::io::Result<bool> {
-        let disposition = FILE_DISPOSITION_INFO { DeleteFile: true };
+        let disposition = FILE_DISPOSITION_INFO { DeleteFile: 1 };
         let mut error = None;
         for file in self.files {
             if unsafe {

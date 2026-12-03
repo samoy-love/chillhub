@@ -212,7 +212,7 @@ fn updater_job_checks_digest_session_address_and_parent_identity() {
     let write = |path: &Path, job: &UpdateJob| {
         let bytes = serde_json::to_vec(job).unwrap();
         fs::write(path, &bytes).unwrap();
-        format!("{:x}", Sha256::digest(bytes))
+        hex::encode(Sha256::digest(bytes))
     };
     let hash = write(&path, &valid);
     assert_eq!(decode_job(&path, &hash).unwrap().token, valid.token);
@@ -272,7 +272,7 @@ pub(super) fn package(root: &Path) -> StagedUpdate {
                 manifest: ManifestFile {
                     path: name.into(),
                     size: bytes.len() as u64,
-                    sha256: Some(format!("{:x}", Sha256::digest(bytes.as_bytes()))),
+                    sha256: Some(hex::encode(Sha256::digest(bytes.as_bytes()))),
                     ..Default::default()
                 },
             }

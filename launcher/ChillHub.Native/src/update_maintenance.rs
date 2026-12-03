@@ -221,7 +221,7 @@ impl SessionLease {
         if !same_path(session.parent().ok_or("Нет папки сессий")?, &paths.staging) {
             return Err("Сессия находится вне папки обновлений".into());
         }
-        let key = format!("{:x}", Sha256::digest(path_key(session)?.as_bytes()));
+        let key = hex::encode(Sha256::digest(path_key(session)?.as_bytes()));
         let leases = paths.staging.join(".leases");
         let _guard = DirectoryGuard::acquire(&leases, true).map_err(|e| e.to_string())?;
         let path = leases.join(format!("{key}.lock"));

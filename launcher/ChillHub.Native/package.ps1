@@ -22,7 +22,7 @@ if (!$BinaryDirectory) {
 }
 $BinaryDirectory = (Resolve-Path -LiteralPath $BinaryDirectory).Path
 if (!$MpvDirectory) {
-    $MpvDirectory = Join-Path $env:LOCALAPPDATA 'chillhub-tools/mpv/20261109'
+    $MpvDirectory = Join-Path $env:LOCALAPPDATA 'chillhub-tools/mpv/20261111'
     if (!(Test-Path -LiteralPath (Join-Path $MpvDirectory 'source.json')) -or
         !(Test-Path -LiteralPath (Join-Path $MpvDirectory 'mpv.exe'))) {
         $null = & (Join-Path $PSScriptRoot 'scripts/prepare-video.ps1') -Destination $MpvDirectory

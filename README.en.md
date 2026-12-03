@@ -72,7 +72,7 @@ serves everything: `/` the landing page, `/api/*` the public API,
 ## Quick start
 
 Native development requires PowerShell 7, Rust for Windows MSVC, and the
-Windows SDK. The server uses Go 1.26+, and the web tests use Node 24.
+Windows SDK. The server uses the Go version in `server/go.mod`, and the web tests use Node.js 26 LTS.
 
 ```powershell
 .\launcher\ChillHub.Native\build.ps1

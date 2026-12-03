@@ -73,7 +73,7 @@ TLS, SmartScreen предупреждает при установке, пока 
 ## Быстрый старт
 
 Для Native нужны PowerShell 7, Rust для Windows MSVC и Windows SDK.
-Для сервера нужен Go 1.26+, для веб-тестов — Node 24.
+Для сервера нужен Go версии из `server/go.mod`, для веб-тестов — Node.js 26 LTS.
 
 ```powershell
 .\launcher\ChillHub.Native\build.ps1

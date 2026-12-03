@@ -40,7 +40,7 @@ try {
     if ($effectiveTarget -notin @('x86_64-pc-windows-gnu','x86_64-pc-windows-msvc')) { throw "Неподдерживаемая цель: $effectiveTarget" }
     $env:CARGO_BUILD_JOBS = "$Jobs"
     if ($effectiveTarget.EndsWith('-gnu')) {
-        if (!$LlvmMingw) { $LlvmMingw = Join-Path $env:USERPROFILE '.codex/tools/llvm-mingw-20261104-ucrt-x86_64/bin' }
+        if (!$LlvmMingw) { $LlvmMingw = Join-Path $env:USERPROFILE '.codex/tools/llvm-mingw-20261202-ucrt-x86_64/bin' }
         $LlvmMingw = (Resolve-Path -LiteralPath $LlvmMingw).Path.Replace('\','/')
         foreach ($tool in @('ld.lld.exe','llvm-dlltool.exe','llvm-ar.exe','x86_64-w64-mingw32-windres.exe')) {
             if (!(Test-Path -LiteralPath "$LlvmMingw/$tool")) { throw "Не найден $LlvmMingw/$tool" }

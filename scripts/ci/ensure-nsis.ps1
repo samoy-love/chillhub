@@ -49,13 +49,13 @@
 # выкатки.
 $ErrorActionPreference = 'Stop'
 
-$NsisVersion = '3.12'
-$NsisZipSha256 = '56581F90DB321581C5381193D796FFFCF2D24B2F8FED2160A6C6A3BAA67F2C4F'
+$NsisVersion = '3.13'
+$NsisZipSha256 = 'BA63DFFC4410EE89193E1CB5A41989991BD77C61068DA17E3156D136B7B0B3D8'
 $NsisZipUrl = "https://downloads.sourceforge.net/project/nsis/NSIS%203/$NsisVersion/nsis-$NsisVersion.zip"
 
 # Версия для резервного пути через Chocolatey: там пакеты именуются иначе
-# (3.12.0 против 3.12 у самого проекта).
-$NsisChocoVersion = '3.12.0'
+# (3.13.0 против 3.13 у самого проекта).
+$NsisChocoVersion = '3.13.0'
 $ChocoMaxAttempts = 3
 $ChocoRetryDelaySeconds = 30
 
@@ -88,7 +88,7 @@ if ([string]::IsNullOrWhiteSpace($LocalAppData)) {
 # Вне GitHub Actions переменной GITHUB_PATH нет — тогда правим только PATH.
 function Add-NsisToPath {
     param([Parameter(Mandatory = $true)][string]$Dir)
-    if ($env:PATH -notlike "*$Dir*") { $env:PATH = "$Dir;$env:PATH" }
+    $env:PATH = (@($Dir) + @($env:PATH -split ';' | Where-Object { $_ -and $_ -ne $Dir })) -join ';'
     if ($env:GITHUB_PATH) { Add-Content -Path $env:GITHUB_PATH -Value $Dir }
 }
 
@@ -173,8 +173,15 @@ function Install-NsisViaChocolatey {
     return $false
 }
 
-if (Get-Command makensis -ErrorAction SilentlyContinue) {
-    Write-Host "makensis found: $((Get-Command makensis).Source)"
+function Test-NsisVersion([string]$Executable) {
+    if (!$Executable -or !(Test-Path -LiteralPath $Executable -PathType Leaf)) { return $false }
+    $version = (& $Executable /VERSION | Out-String).Trim()
+    return ($LASTEXITCODE -eq 0 -and $version -eq "v$NsisVersion")
+}
+
+$installed = Get-Command makensis.exe -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+if ($installed -and (Test-NsisVersion $installed.Source)) {
+    Write-Host "makensis found: $($installed.Source)"
 }
 elseif (Test-Path (Join-Path $PortableDir 'makensis.exe')) {
     # Сюда же попадает восстановленный кэш CI: отдельной ветки «кэш» не нужно,
@@ -182,7 +189,7 @@ elseif (Test-Path (Join-Path $PortableDir 'makensis.exe')) {
     Write-Host "makensis found in the portable directory: $PortableDir"
     Add-NsisToPath -Dir $PortableDir
 }
-elseif (Test-Path (Join-Path $SystemNsisDir 'makensis.exe')) {
+elseif (Test-NsisVersion (Join-Path $SystemNsisDir 'makensis.exe')) {
     Write-Host "makensis found in the default install directory"
     Add-NsisToPath -Dir $SystemNsisDir
 }
@@ -211,5 +218,8 @@ else {
 
 # Какой именно компилятор собрал артефакт — это должно быть видно в логе,
 # а не выясняться постфактум.
-makensis /VERSION; Write-Host ""
-if ($LASTEXITCODE -ne 0) { throw "makensis недоступен и после установки (exit $LASTEXITCODE)" }
+$chosen = Get-Command makensis.exe -CommandType Application | Select-Object -First 1
+if (!(Test-NsisVersion $chosen.Source)) {
+    throw "Для сборки требуется NSIS $NsisVersion."
+}
+Write-Host "NSIS $NsisVersion"

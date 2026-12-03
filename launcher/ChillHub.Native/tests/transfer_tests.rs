@@ -32,7 +32,7 @@ fn forced_game_verification_bypasses_persisted_hash_cache() {
         files: vec![ManifestFile {
             path: "data.bin".into(),
             size: original.len() as u64,
-            sha256: Some(format!("{:x}", Sha256::digest(original))),
+            sha256: Some(hex::encode(Sha256::digest(original))),
             blake3: blake3::hash(original).to_hex().to_string(),
             ..Default::default()
         }],
@@ -293,7 +293,7 @@ fn manifest(data: &[u8]) -> Manifest {
             path: "game.bin".into(),
             size: data.len() as u64,
             blake3: blake3::hash(data).to_hex().to_string(),
-            sha256: Some(format!("{:x}", Sha256::digest(data))),
+            sha256: Some(hex::encode(Sha256::digest(data))),
             ..Default::default()
         }],
         ..Default::default()
@@ -500,7 +500,7 @@ fn largest_file_starts_in_the_first_worker_wave_and_resumes_after_pause() {
         .map(|(path, bytes)| ManifestFile {
             path: (*path).into(),
             size: bytes.len() as u64,
-            sha256: Some(format!("{:x}", Sha256::digest(bytes))),
+            sha256: Some(hex::encode(Sha256::digest(bytes))),
             blake3: blake3::hash(bytes).to_hex().to_string(),
             ..Default::default()
         })
