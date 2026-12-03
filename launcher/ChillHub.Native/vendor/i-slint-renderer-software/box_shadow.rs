@@ -318,6 +318,7 @@ impl ShadowShape {
 
 /// The most shapes a [`BoxShadowCommand`] combines.
 const MAX_SHADOW_SHAPES: usize = 3;
+type ShadowInputShape = (euclid::Rect<f32, PhysicalPx>, BorderRadius<f32, PhysicalPx>, f32);
 
 /// A blurred drop shadow: a weighted sum of rounded rectangles, convolved with a Gaussian.
 #[derive(Debug)]
@@ -341,7 +342,7 @@ impl BoxShadowCommand {
     /// The shapes are relative to the origin of the geometry of `size` they're drawn in.
     pub(super) fn new(
         size: PhysicalSize,
-        shapes: &[(euclid::Rect<f32, PhysicalPx>, BorderRadius<f32, PhysicalPx>, f32)],
+        shapes: &[ShadowInputShape],
         sigma: f32,
         mut color: PremultipliedRgbaColor,
     ) -> Self {

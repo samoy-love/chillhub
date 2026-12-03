@@ -171,7 +171,7 @@ def check_eslint_gate(tree):
 
 
 def check_pins(tree):
-    """Действия прибиты к SHA, а разовые пакеты npx — к версии."""
+    """Действия прибиты к SHA, а инструменты и Node закреплены в репозитории."""
     problems = []
     seen_uses = 0
     for rel in tree.workflows():
@@ -193,6 +193,13 @@ def check_pins(tree):
                 )
     if seen_uses == 0:
         raise Unsupported("в .github/workflows не нашлось ни одного uses: — запуск не из корня?")
+
+    node_version = tree.read(".nvmrc").strip()
+    if not re.fullmatch(r"\d+\.\d+\.\d+", node_version):
+        problems.append(".nvmrc должен содержать точную стабильную версию Node")
+    for rel in (".github/workflows/ci.yml", ".github/workflows/coverage.yml"):
+        if "node-version-file: '.nvmrc'" not in tree.read(rel):
+            problems.append(f"{rel} должен устанавливать Node из .nvmrc")
 
     try:
         package = json.loads(tree.read("package.json"))

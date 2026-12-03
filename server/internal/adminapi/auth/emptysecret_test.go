@@ -23,12 +23,10 @@ func TestEmptySecretRejectsForgedToken(t *testing.T) {
 	})
 
 	forged := jwt.NewWithClaims(jwt.SigningMethodHS256, authClaims{
-		Typ: string(tokenAccess),
-		Sub: "root",
-		RegisteredClaims: jwt.RegisteredClaims{
-			IssuedAt:  jwt.NewNumericDate(time.Now()),
-			ExpiresAt: jwt.NewNumericDate(time.Now().Add(time.Hour)),
-		},
+		Typ:       string(tokenAccess),
+		Sub:       "root",
+		IssuedAt:  jwt.NewNumericDate(time.Now()),
+		ExpiresAt: jwt.NewNumericDate(time.Now().Add(time.Hour)),
 	})
 	signed, err := forged.SignedString([]byte(""))
 	if err != nil {

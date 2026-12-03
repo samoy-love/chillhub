@@ -31,8 +31,8 @@ func ClientIP(r *http.Request) string {
 		return rip
 	}
 	if xff := strings.TrimSpace(r.Header.Get("X-Forwarded-For")); xff != "" {
-		if i := strings.LastIndexByte(xff, ','); i >= 0 {
-			return strings.TrimSpace(xff[i+1:])
+		if _, after, ok := strings.CutLast(xff, ","); ok {
+			return strings.TrimSpace(after)
 		}
 		return xff
 	}

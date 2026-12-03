@@ -38,11 +38,10 @@ func unicodePathExtra(legacyName, utf8Name string) []byte {
 func TestZipNameTakesTheInfoZipUnicodePath(t *testing.T) {
 	const legacy = "\x8f\xa0\xaa\xa5\xe2.dat" // "Пакет.dat" in CP866
 	const want = "Пакет.dat"
-	f := &zip.File{FileHeader: zip.FileHeader{
+	f := &zip.File{
 		Name:    legacy,
 		NonUTF8: true,
-		Extra:   unicodePathExtra(legacy, want),
-	}}
+		Extra:   unicodePathExtra(legacy, want)}
 	if got := zipFileDecodedName(f); got != want {
 		t.Fatalf("decoded %q, want %q", got, want)
 	}
@@ -82,7 +81,7 @@ func TestCyrillicNameIsRecoveredFromCP437Mojibake(t *testing.T) {
 	if mojibake == want {
 		t.Fatal("the fixture is not mojibake; the test would prove nothing")
 	}
-	f := &zip.File{FileHeader: zip.FileHeader{Name: mojibake, NonUTF8: true}}
+	f := &zip.File{Name: mojibake, NonUTF8: true}
 	if got := zipFileDecodedName(f); got != want {
 		t.Fatalf("recovered %q, want %q", got, want)
 	}
@@ -93,7 +92,7 @@ func TestCyrillicNameIsRecoveredFromCP437Mojibake(t *testing.T) {
 // into something else would break the one file the launcher needs most.
 func TestAsciiNamesSurviveTheCyrillicHeuristic(t *testing.T) {
 	for _, name := range []string{"ChillHub.exe", "runtimes/win-x64/native/blake3_dotnet.dll", "data/level-1.dat"} {
-		f := &zip.File{FileHeader: zip.FileHeader{Name: name, NonUTF8: true}}
+		f := &zip.File{Name: name, NonUTF8: true}
 		if got := zipFileDecodedName(f); got != name {
 			t.Errorf("ASCII name %q was rewritten to %q", name, got)
 		}
@@ -104,7 +103,7 @@ func TestAsciiNamesSurviveTheCyrillicHeuristic(t *testing.T) {
 // verbatim — running the CP437 heuristic over it would corrupt it.
 func TestUtf8FlaggedNamesAreUsedVerbatim(t *testing.T) {
 	const name = "данные/файл.dat"
-	f := &zip.File{FileHeader: zip.FileHeader{Name: name, NonUTF8: false}}
+	f := &zip.File{Name: name, NonUTF8: false}
 	if got := zipFileDecodedName(f); got != name {
 		t.Fatalf("decoded %q, want %q", got, name)
 	}
@@ -125,7 +124,7 @@ func TestZipEntryRelPathNormalisation(t *testing.T) {
 		"/":                  "",
 	}
 	for in, want := range cases {
-		f := &zip.File{FileHeader: zip.FileHeader{Name: in}}
+		f := &zip.File{Name: in}
 		if got := zipEntryRelPath(f); got != want {
 			t.Errorf("%q -> %q, want %q", in, got, want)
 		}
@@ -157,7 +156,7 @@ func TestZipEntryRelPathTreatsBackslashAsASeparatorOnEveryPlatform(t *testing.T)
 		`\`:              "",
 	}
 	for in, want := range cases {
-		f := &zip.File{FileHeader: zip.FileHeader{Name: in}}
+		f := &zip.File{Name: in}
 		if got := zipEntryRelPath(f); got != want {
 			t.Errorf("%q -> %q, want %q", in, got, want)
 		}

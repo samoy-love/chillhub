@@ -72,6 +72,7 @@ pub enum Paint {
 ///
 /// Rasterizes the path's mask once and draws it into each rectangle of `region`.
 /// `clips` is scratch space for the rounded clips of one rectangle.
+#[allow(clippy::too_many_arguments)]
 fn render_path_with_style<T: TargetPixel>(
     commands: &[Command],
     path_geometry: &PhysicalRect,
@@ -255,6 +256,7 @@ fn blend_with_coverage<T: TargetPixel>(
 /// * `paint` - What to fill the path's coverage with
 /// * `fill_rule` - How overlapping and nested contours determine the inside of the path
 /// * `buffer` - The target pixel buffer
+#[allow(clippy::too_many_arguments)]
 pub fn render_filled_path<T: TargetPixel>(
     commands: &[Command],
     path_geometry: &PhysicalRect,
@@ -301,6 +303,7 @@ pub struct StrokeStyle<'a> {
 /// * `paint` - What to fill the path's coverage with
 /// * `stroke_width` - The width of the stroke
 /// * `buffer` - The target pixel buffer
+#[allow(clippy::too_many_arguments)]
 pub fn render_stroked_path<T: TargetPixel>(
     commands: &[Command],
     path_geometry: &PhysicalRect,

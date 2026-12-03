@@ -150,13 +150,11 @@ var (
 func (a *Auth) signToken(sub string, typ tokenType, ttl time.Duration) (string, error) {
 	now := time.Now()
 	cl := authClaims{
-		Typ: string(typ),
-		Sub: sub,
-		RegisteredClaims: jwt.RegisteredClaims{
-			IssuedAt:  jwt.NewNumericDate(now),
-			NotBefore: jwt.NewNumericDate(now.Add(-30 * time.Second)),
-			ExpiresAt: jwt.NewNumericDate(now.Add(ttl)),
-		},
+		Typ:       string(typ),
+		Sub:       sub,
+		IssuedAt:  jwt.NewNumericDate(now),
+		NotBefore: jwt.NewNumericDate(now.Add(-30 * time.Second)),
+		ExpiresAt: jwt.NewNumericDate(now.Add(ttl)),
 	}
 	t := jwt.NewWithClaims(jwt.SigningMethodHS256, cl)
 	return t.SignedString(a.cfg.JWTSecret)
