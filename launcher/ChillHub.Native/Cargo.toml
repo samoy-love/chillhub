@@ -45,7 +45,7 @@ reqwest = { version = "0.13.5", default-features = false, features = ["blocking"
 url = "2"
 blake3 = "1"
 sha2 = "0.11"
-base64 = "0.22"
+base64 = "0.23"
 uuid = { version = "1", features = ["v4"] }
 walkdir = "2"
 fs2 = "0.4"
