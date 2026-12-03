@@ -81,10 +81,10 @@ smoke:
 # ============
 # Linting
 # ============
-.PHONY: lint lint-repo lint-web lint-go lint-dotnet
+.PHONY: lint lint-repo lint-web lint-go lint-native
 
 # Aggregate lint that runs all available checks (like CI)
-lint: lint-repo lint-web lint-go lint-dotnet
+lint: lint-repo lint-web lint-go lint-native
 	@echo.
 	@echo ✅ All lint stages finished (see logs above for any issues).
 
@@ -108,29 +108,14 @@ lint-web:
 	@echo ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 	@echo 🌐 Web lint (HTMLHint, Stylelint, ESLint)
 	@echo ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-#
-# И26: ВЕРСИИ ЗАКРЕПЛЕНЫ И ОШИБКИ НЕ ИГНОРИРУЮТСЯ.
-#
-# Было `@- npx -y htmlhint ...` — то есть, во-первых, `-` в начале рецепта
-# заставляет make игнорировать код возврата (локальный lint не мог упасть
-# никогда), во-вторых, `npx -y <пакет>` без версии тянет свежий с npm.
-#
-# Второе хуже первого: локальный прогон и CI использовали РАЗНЫЕ версии
-# линтеров. Расхождение проявлялось самым неприятным образом — «у меня всё
-# чисто», а PR краснеет; либо наоборот, локально ругается на то, чего CI не
-# видит. Версии здесь совпадают с пинами в .github/workflows/ci.yml,
-# и менять их надо в двух местах ОДНОВРЕМЕННО (список — в шапке ci.yml).
+# npm ci держит локальные линтеры и CI на одних версиях из package-lock.json.
+	npm ci
 	@echo [lint:web] HTMLHint (landing + server/admin_ui)
-	npx -y htmlhint@1.9.2 "landing/**/*.html" "server/admin_ui/**/*.html"
+	npm exec --offline -- htmlhint "landing/**/*.html" "server/admin_ui/**/*.html"
 	@echo [lint:web] Stylelint (landing + server/admin_ui)
-	npx -y stylelint@17.16.0 "landing/**/*.css" "server/admin_ui/**/*.css"
+	npm exec --offline -- stylelint "landing/**/*.css" "server/admin_ui/**/*.css"
 	@echo [lint:web] ESLint (landing + server/admin_ui)
-# @eslint/js ставится ЛОКАЛЬНО, а не через npx: eslint.config.js импортирует
-# базовый набор по имени, а имя разрешается от каталога конфига — из временного
-# каталога npx пакет не виден. --max-warnings 0 здесь по той же причине, что и
-# в CI: без него предупреждения не роняют прогон.
-	npm i --no-save @eslint/js@10.0.1
-	npx -y eslint@10.13.0 --max-warnings 0 "landing/**/*.js" "server/admin_ui/**/*.js"
+	npm exec --offline -- eslint --max-warnings 0 "landing/**/*.js" "server/admin_ui/**/*.js"
 
 # Go: Prefer golangci-lint like CI; fallback to vet/fmt if unavailable
 lint-go:
@@ -150,18 +135,10 @@ lint-go:
 	@echo [lint:go] Files needing gofmt (if any)
 	@- ( cd server && gofmt -l . )
 
-# .NET: Build and code style check (non-blocking style check like CI)
-lint-dotnet:
-	@echo.
-	@echo ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-	@echo 🧩 .NET lint (launcher)
-	@echo ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-	@echo [lint:dotnet] Restore ^& Build (if dotnet is installed)
-	@- ( cd launcher/ChillHub && dotnet restore && dotnet build --no-restore -c Debug /p:UseAppHost=false )
-	@echo [lint:dotnet] Code style check (dotnet format) — non-blocking
-	@- ( cd launcher/ChillHub && dotnet format --verbosity minimal )
-	@ ( cd launcher/ChillHub.Security && dotnet format --verify-no-changes --verbosity minimal )
-	@ ( cd launcher/ChillHub.SecurityHelper && dotnet format --verify-no-changes --verbosity minimal )
+# Same blocking Native checks as CI; Windows desktop toolchain required.
+lint-native:
+	pwsh -NoProfile -File launcher/ChillHub.Native/build.ps1 -FormatCheck
+	pwsh -NoProfile -File launcher/ChillHub.Native/build.ps1 -Clippy
 
 # ============
 # Local run helpers

@@ -17,7 +17,8 @@
 #     прошлой сборки;
 #   * ESLint при переезде на flat config потерял базовый набор правил, а без
 #     --max-warnings 0 не падал и на предупреждениях;
-#   * шапка ci.yml требует пиннинга версий, а `npx --yes c8` тянул любую;
+#   * шапка ci.yml требует пиннинга версий, а `npm exec` должен запускать только
+#     инструменты, закреплённые в package.json;
 #   * codecov.yml ждал два отчёта из трёх и считал статус без клиентского.
 #
 # Общий признак у всех шести — отказ не виден: гейт остаётся зелёным, а
@@ -27,6 +28,7 @@
 # проверенных мест — это ОШИБКА, а не повод пропустить проверку: проверка,
 # которая не смогла проверить, неотличима от пройденной.
 
+import json
 import pathlib
 import re
 import sys
@@ -41,7 +43,8 @@ REPO_PATH_RE = re.compile(r"(?<![\w/.$-])((?:scripts|deploy|ci)/[\w./-]*[\w/])")
 
 USES_RE = re.compile(r"^\s*-?\s*uses:\s*([^\s#]+)", re.MULTILINE)
 SHA_RE = re.compile(r"^[0-9a-f]{40}$")
-NPX_RE = re.compile(r"npx\s+(?:--yes|-y)\s+(\S+)")
+NPX_RE = re.compile(r"\bnpx\s+(?:(?:--yes|-y)\s+)?(\S+)")
+NPM_EXEC_RE = re.compile(r"npm exec --offline -- (\S+)")
 
 # Переиспользуемые workflow собственного deploy-kit. Это не «стороннее действие
 # с мутабельным тегом», а единственный путь выкатки этого и соседних проектов
@@ -130,16 +133,16 @@ def check_backup_rotation(tree):
 
 
 def check_installer_postcondition(tree):
-    """Установщик удаляется до вызова makensis, а не только проверяется после."""
-    rel = "scripts/build-installer.ps1"
+    """Уникальный выходной файл не может выдать прошлую сборку за новую."""
+    rel = "scripts/native-installer.ps1"
     text = tree.read(rel)
-    build = text.find('& "$makensis" @nsisArgs')
+    build = text.find('& $MakeNsis @parameters')
     if build < 0:
         raise Unsupported(f"в {rel} не нашлось вызова makensis — его переписали?")
-    removal = text.find("Remove-Item -LiteralPath $setupExe")
-    if removal < 0 or removal > build:
+    rejection = text.find('if (Test-Path -LiteralPath $output) { throw ')
+    if rejection < 0 or rejection > build:
         return [
-            f"{rel}: старый ChillHub-Setup.exe не удаляется перед makensis — "
+            f"{rel}: существующий установщик не отклоняется перед makensis — "
             "постусловие «собрался» пройдёт на файле прошлой сборки"
         ]
     return []
@@ -168,7 +171,7 @@ def check_eslint_gate(tree):
 
 
 def check_pins(tree):
-    """Действия прибиты к SHA, а разовые пакеты npx — к версии."""
+    """Действия прибиты к SHA, а инструменты и Node закреплены в репозитории."""
     problems = []
     seen_uses = 0
     for rel in tree.workflows():
@@ -191,6 +194,19 @@ def check_pins(tree):
     if seen_uses == 0:
         raise Unsupported("в .github/workflows не нашлось ни одного uses: — запуск не из корня?")
 
+    node_version = tree.read(".nvmrc").strip()
+    if not re.fullmatch(r"\d+\.\d+\.\d+", node_version):
+        problems.append(".nvmrc должен содержать точную стабильную версию Node")
+    for rel in (".github/workflows/ci.yml", ".github/workflows/coverage.yml"):
+        if "node-version-file: '.nvmrc'" not in tree.read(rel):
+            problems.append(f"{rel} должен устанавливать Node из .nvmrc")
+
+    try:
+        package = json.loads(tree.read("package.json"))
+        dependencies = package["devDependencies"]
+    except (KeyError, json.JSONDecodeError) as exc:
+        raise Unsupported(f"package.json не содержит devDependencies с зафиксированными npm-инструментами: {exc}")
+
     for rel in [*tree.workflows(), "Makefile"]:
         text = tree.read(rel)
         lines = text.splitlines()
@@ -206,6 +222,14 @@ def check_pins(tree):
                 problems.append(
                     f"{rel}:{line_no} npx тянет {pkg} без версии — "
                     "прогон перестаёт быть воспроизводимым (см. шапку ci.yml)"
+                )
+        for match in NPM_EXEC_RE.finditer(text):
+            pkg = match.group(1)
+            line_no = text[: match.start()].count("\n") + 1
+            version = dependencies.get(pkg)
+            if not isinstance(version, str) or not re.fullmatch(r"\d+\.\d+\.\d+", version):
+                problems.append(
+                    f"{rel}:{line_no} npm exec запускает {pkg}, но package.json не закрепляет его точную версию"
                 )
     return problems
 
@@ -263,14 +287,14 @@ BROKEN = {
         "mapfile -t snaps < <(find \"$BACKUP_ROOT\" -type d -name '20*' -printf '%f\\n')\n",
     ),
     check_installer_postcondition: (
-        "scripts/build-installer.ps1",
-        '& "$makensis" @nsisArgs\nif (-not (Test-Path -LiteralPath $setupExe)) { throw "нет" }\n',
+        "scripts/native-installer.ps1",
+        '& $MakeNsis @parameters\nif (-not (Test-Path -LiteralPath $output)) { throw "нет" }\n',
     ),
     check_eslint_gate: (
         "Makefile",
-        'npx -y eslint@10.8.0 "landing/**/*.js" "server/admin_ui/**/*.js"\n',
+        'npm exec --offline -- eslint "landing/**/*.js" "server/admin_ui/**/*.js"\n',
     ),
-    check_pins: ("Makefile", "npx -y htmlhint \"landing/**/*.html\"\n"),
+    check_pins: ("Makefile", "npm exec --offline -- unpinned-tool \"landing/**/*.html\"\n"),
     check_codecov_builds: (
         "codecov.yml",
         "codecov:\n  notify:\n    after_n_builds: 2\n\nflags:\n  server:\n    paths:\n      - server/\n  launcher:\n    paths:\n      - launcher/\n  web:\n    paths:\n      - landing/\n",

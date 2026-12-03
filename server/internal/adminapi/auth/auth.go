@@ -13,7 +13,9 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"errors"
+	"io"
 	"log"
+	"mime"
 	"net/http"
 	"os"
 	"strconv"
@@ -148,13 +150,11 @@ var (
 func (a *Auth) signToken(sub string, typ tokenType, ttl time.Duration) (string, error) {
 	now := time.Now()
 	cl := authClaims{
-		Typ: string(typ),
-		Sub: sub,
-		RegisteredClaims: jwt.RegisteredClaims{
-			IssuedAt:  jwt.NewNumericDate(now),
-			NotBefore: jwt.NewNumericDate(now.Add(-30 * time.Second)),
-			ExpiresAt: jwt.NewNumericDate(now.Add(ttl)),
-		},
+		Typ:       string(typ),
+		Sub:       sub,
+		IssuedAt:  jwt.NewNumericDate(now),
+		NotBefore: jwt.NewNumericDate(now.Add(-30 * time.Second)),
+		ExpiresAt: jwt.NewNumericDate(now.Add(ttl)),
 	}
 	t := jwt.NewWithClaims(jwt.SigningMethodHS256, cl)
 	return t.SignedString(a.cfg.JWTSecret)
@@ -315,12 +315,18 @@ const maxLoginBodyBytes = 64 << 10
 func readLoginRequest(w http.ResponseWriter, r *http.Request) loginRequest {
 	var in loginRequest
 	r.Body = http.MaxBytesReader(w, r.Body, maxLoginBodyBytes)
-	if strings.Contains(r.Header.Get("Content-Type"), "application/json") {
-		_ = json.NewDecoder(r.Body).Decode(&in)
+	contentType, _, _ := mime.ParseMediaType(r.Header.Get("Content-Type"))
+	if contentType == "application/json" {
+		body, err := io.ReadAll(r.Body)
+		if err != nil || json.Unmarshal(body, &in) != nil {
+			return loginRequest{}
+		}
 	} else {
-		_ = r.ParseForm()
-		in.Username = r.FormValue("username")
-		in.Password = r.FormValue("password")
+		if r.ParseForm() != nil {
+			return loginRequest{}
+		}
+		in.Username = r.PostForm.Get("username")
+		in.Password = r.PostForm.Get("password")
 	}
 	in.Username = strings.TrimSpace(in.Username)
 	return in
